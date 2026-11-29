@@ -15,19 +15,19 @@
   <style>
     :root{
       color-scheme:light dark;
-      --accent:#0aa27a; --accent-soft:rgba(10,162,122,.12); --on-accent:#fff;
-      --bg:#f2f3f5; --card:#ffffff; --key:#ffffff; --key-a:#e4e6ea; --fill:rgba(118,118,128,.12);
-      --text:#111114; --text2:#3c3c43; --muted:#8a8a8e; --sep:rgba(60,60,67,.18);
-      --exp:#111114; --inc:#12a36a; --danger:#d4372c; --warn:#b7791f;
+      --accent:#0a9e75; --accent-soft:rgba(10,158,117,.12); --on-accent:#fff;
+      --bg:#f3f4f6; --card:#ffffff; --key:#ffffff; --key-a:#e9ebef; --fill:rgba(118,118,128,.12);
+      --text:#101013; --text2:#3c3c43; --muted:#8b8f98; --sep:rgba(60,60,67,.14);
+      --exp:#101013; --inc:#0f9d63; --danger:#e0443e; --warn:#b7791f;
       --ease:cubic-bezier(.32,.72,0,1);
       --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
     }
     @media (prefers-color-scheme:dark){
       :root{
-        --accent:#3ccf9e; --accent-soft:rgba(60,207,158,.18); --on-accent:#06281d;
-        --bg:#1e2126; --card:#292d34; --key:#292d34; --key-a:#3a414b; --fill:rgba(118,118,128,.24);
-        --text:#f5f5f7; --text2:#d1d1d6; --muted:#9ba0a8; --sep:#424959;
-        --exp:#f5f5f7; --inc:#3ddc97; --danger:#ff5f52; --warn:#e3a43a;
+        --accent:#34d399; --accent-soft:rgba(52,211,153,.16); --on-accent:#052e21;
+        --bg:#1e2126; --card:#282d35; --key:#282d35; --key-a:#3a414c; --fill:rgba(118,118,128,.24);
+        --text:#f4f6f8; --text2:#c4c8cf; --muted:#979da9; --sep:#3d444f;
+        --exp:#f4f6f8; --inc:#34d399; --danger:#ff6f70; --warn:#f0b84a;
       }
     }
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -37,7 +37,7 @@
     button{font:inherit;color:inherit;border:none;background:none;cursor:pointer}
     svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
     .app{max-width:520px;margin:0 auto;height:100%;min-height:100dvh;display:flex;flex-direction:column;
-      padding:calc(var(--st) + 8px) max(14px,env(safe-area-inset-right)) calc(var(--sb) + 10px) max(14px,env(safe-area-inset-left))}
+      padding:calc(var(--st) + 8px) max(16px,env(safe-area-inset-right)) calc(var(--sb) + 10px) max(16px,env(safe-area-inset-left))}
 
     /* 顶栏 */
     .bar{display:flex;align-items:center;justify-content:space-between;height:40px}
@@ -62,14 +62,14 @@
     @keyframes blink{50%{opacity:0}}
     .shake{animation:shake .38s}
     @keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
-    .note{display:flex;align-items:center;gap:8px;margin-top:10px;background:var(--card);border-radius:12px;padding:0 12px;height:42px}
+    .note{display:flex;align-items:center;gap:8px;margin-top:12px;background:var(--card);border:1px solid var(--sep);border-radius:14px;padding:0 12px;height:44px}
     .note svg.i{width:18px;height:18px;color:var(--muted)}
     .note input{flex:1;min-width:0;border:none;background:none;font:inherit;font-size:16px;color:var(--text);outline:none;-webkit-user-select:text;user-select:text}
     .note input::placeholder{color:var(--muted)}
 
     /* 分类 */
     .cats-h{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 6px;font-size:12.5px;color:var(--muted);font-weight:500}
-    .cats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+    .cats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
     .cat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:70px;border-radius:14px;background:var(--card);font-size:12.5px;font-weight:500;color:var(--text2);
       transition:transform .15s var(--ease),background .15s}
     .cat .ic{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
@@ -80,7 +80,7 @@
     .cat.hit .ic{background:rgba(255,255,255,.2);color:var(--on-accent)}
 
     /* 键盘 */
-    .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+    .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
     .k{height:clamp(46px,7.2vh,58px);border-radius:14px;background:var(--key);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;
       border:1px solid var(--sep);transition:transform .08s, background .08s}
     .k:active,.k.dn{background:var(--key-a)}

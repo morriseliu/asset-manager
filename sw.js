@@ -1,6 +1,6 @@
 // 全能资产管家 service worker: app shell cache-first, price/rate APIs network-only.
 const PREFIX = 'asset-manager-';
-const CACHE = PREFIX + 'v30'; // v30：OKX 风格视觉重构（扁平纯色 + 细分割线，去玻璃拟态/天空背景）；「历程」移至独立底部导航分区；删除功能说明文案
+const CACHE = PREFIX + 'v31'; // v31：布局重排（简洁优先、今日优先层级）+ 浅/深一套协调配色（深色守住 #1e2126 提亮底线）；功能与 #goalCard/#mileCard 位置不变
 const CHART_JS = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
 const SHELL = [
   './',
