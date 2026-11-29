@@ -1,6 +1,6 @@
 // 全能资产管家 service worker: app shell cache-first, price/rate APIs network-only.
 const PREFIX = 'asset-manager-';
-const CACHE = PREFIX + 'v29'; // v29：今日页新增「历程」分区（入市天数 + 9 档里程碑时间线，每日自动记录）
+const CACHE = PREFIX + 'v30'; // v30：OKX 风格视觉重构（扁平纯色 + 细分割线，去玻璃拟态/天空背景）；「历程」移至独立底部导航分区；删除功能说明文案
 const CHART_JS = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
 const SHELL = [
   './',
