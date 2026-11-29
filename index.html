@@ -261,9 +261,8 @@ select.form-c{appearance:none;-webkit-appearance:none;background-image:url("data
 .alloc-row .amt{font-weight:750;white-space:nowrap}
 .alloc-row .pct{width:52px;flex-shrink:0;text-align:right;color:var(--muted);font-size:12.5px}
 
-.goal-body{display:flex;gap:2px 16px;align-items:flex-start}
-.goal-body #goalRing{flex:none}
-.goal-main{flex:1;min-width:0}
+.goal-top{display:flex;align-items:center;gap:12px;padding:2px 0 4px}
+.goal-top > div:last-child{min-width:0;flex:1}
 .ring{width:96px;height:96px;flex-shrink:0}
 .ring .track{stroke:var(--fill)}
 .ring .val{stroke:var(--accent)}
@@ -369,18 +368,16 @@ a{color:var(--accent)}
     </div>
     <div class="card" id="goalCard">
       <div class="card-t"><span>收益目标</span><span class="sub" id="goalTier">9 档里程碑</span></div>
-      <div class="goal-body">
+      <div class="goal-top">
         <div id="goalRing"></div>
-        <div class="goal-main">
-          <div class="goal-sub" id="goalSub">累计收益相对目标的进度</div>
-          <div class="goal-amt" id="goalAmt">加载中</div>
-          <div class="ms" id="goalMs"></div>
-          <div class="goal-set">
-            <button type="button" class="pill" id="goalAuto" onclick="setGoalAuto()">自动</button>
-            <input class="form-c" id="goalInput" inputmode="decimal" placeholder="自定义目标">
-            <button type="button" class="btn-sm" onclick="setGoalCustom()">设定</button>
-          </div>
-        </div>
+        <div class="goal-sub" id="goalSub">累计收益相对目标的进度</div>
+      </div>
+      <div class="goal-amt" id="goalAmt">加载中</div>
+      <div class="ms" id="goalMs"></div>
+      <div class="goal-set">
+        <button type="button" class="pill" id="goalAuto" onclick="setGoalAuto()">自动</button>
+        <input class="form-c" id="goalInput" inputmode="decimal" placeholder="自定义目标">
+        <button type="button" class="btn-sm" onclick="setGoalCustom()">设定</button>
       </div>
     </div>
     <section class="panel" aria-label="今天">

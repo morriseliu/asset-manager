@@ -1,6 +1,6 @@
 // 全能资产管家 service worker: app shell cache-first, price/rate APIs network-only.
 const PREFIX = 'asset-manager-';
-const CACHE = PREFIX + 'v32'; // v32：首页真正重新排版（卡片合并为今天/本月/结构三组、目标卡横排、状态行并为页脚）；配色沿用 v31；功能与 #goalCard/#mileCard 位置不变
+const CACHE = PREFIX + 'v33'; // v33：目标卡恢复 v31 竖排（去掉横排左列空隙），其余沿用 v32 重排；功能与 #goalCard/#mileCard 位置不变
 const CHART_JS = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
 const SHELL = [
   './',
