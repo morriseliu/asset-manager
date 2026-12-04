@@ -1,6 +1,6 @@
 // 全能资产管家 service worker: app shell cache-first, price/rate APIs network-only.
 const PREFIX = 'asset-manager-';
-const CACHE = PREFIX + 'v35'; // v35：FundNow 感觉二轮改版（纯黑 #000 底 + 无边框 #1C1C1E 卡 + 透气 hero + 白细进度条 + 蓝仅导航 pill），功能与 DOM 锚点不变；#goalCard 留首页 hero 后，#mileCard 留历程 tab
+const CACHE = PREFIX + 'v36'; // v36：合约列表分待平仓/已平仓两区（仅 renderGateFunding 腿列表分区 + 标题，其余功能与 DOM 锚点不变）
 const CHART_JS = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
 const SHELL = [
   './',

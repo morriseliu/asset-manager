@@ -3759,7 +3759,8 @@ function renderGateFunding(){
   const dupNames=Object.keys(dup).filter(k=>dup[k]>1);
   if(dupNames.length) html+=`<p class="hint" style="color:var(--warning)">${esc(dupNames.join('、'))} 有多笔未平仓，会分开估算。请确认没有把同一仓位记了两遍。</p>`;
   const specs=meta.specs||{};
-  legs.forEach(leg=>{
+  const legHtml=(leg)=>{
+    let s='';
     const ch=gfChanges(leg);
     const held=gfHeldSize(leg);
     const quanto=gfOpenQuanto(leg);
@@ -3782,13 +3783,13 @@ function renderGateFunding(){
     else if(flat){ pnlLabel='已实现价差缺失'; }
     else if(!entry){ pnlLabel='缺开仓价'; }
     else if(upnl!=null){ pnlNum=upnl; }
-    html+=`<div class="item"><div class="item-top"><div><div class="item-name">${esc(leg.contract)} <span class="badge">${leg.side==='short'?'做空':'做多'}</span></div>
+    s+=`<div class="item"><div class="item-top"><div><div class="item-name">${esc(leg.contract)} <span class="badge">${leg.side==='short'?'做空':'做多'}</span></div>
       <div class="item-meta">${closed?'已记录平仓':(held>0?'持仓中':'数量为 0')} · ${esc(gfFmtQty(held))} 张${quanto?(' · '+esc(gfFmtQty(base))+' 币'):''}</div></div>
       <div class="item-r"><div class="item-pnl ${pnlNum==null?'':(pnlNum>=0?'up':'down')}">${pnlNum==null?'--':gfFmtU(pnlNum)}</div><div class="item-meta">${esc(pnlLabel)}</div></div></div>`;
-    if(flat&&!(closeView&&closeView.priced)) html+=`<p class="hint" style="color:var(--warning)">没有已记录的平仓价，不用当前标记价代替成交价。</p>`;
-    if(!entry) html+=`<p class="hint" style="color:var(--warning)">补充开仓价后才会计入价差盈亏。不会根据行情猜开仓价。</p>`;
-    html+=`<div class="item-meta">开仓价 ${entry?esc(gfFmtPx(entry)):'未填'}${closeView&&closeView.exit?(' · 平仓价 '+esc(gfFmtPx(closeView.exit))):''}</div>`;
-    html+=`<div class="btn-row">
+    if(flat&&!(closeView&&closeView.priced)) s+=`<p class="hint" style="color:var(--warning)">没有已记录的平仓价，不用当前标记价代替成交价。</p>`;
+    if(!entry) s+=`<p class="hint" style="color:var(--warning)">补充开仓价后才会计入价差盈亏。不会根据行情猜开仓价。</p>`;
+    s+=`<div class="item-meta">开仓价 ${entry?esc(gfFmtPx(entry)):'未填'}${closeView&&closeView.exit?(' · 平仓价 '+esc(gfFmtPx(closeView.exit))):''}</div>`;
+    s+=`<div class="btn-row">
       ${closed?`<button type="button" class="btn-sm pri" onclick="gfOpenClose('${leg.id}')">改正平仓</button>`:(entry&&held>0?`<button type="button" class="btn-sm pri" onclick="gfOpenClose('${leg.id}')">记录平仓</button>`:'')}
       ${!entry?`<button type="button" class="btn-sm warn" onclick="gfOpenLeg('${leg.id}')">补充开仓价</button>`:`<button type="button" class="btn-sm" onclick="gfOpenLeg('${leg.id}')">编辑</button>`}
       <button type="button" class="btn-sm" onclick="gfOpenChange('${leg.id}')">改数量</button>
@@ -3797,14 +3798,14 @@ function renderGateFunding(){
       <button type="button" class="btn-sm dan" onclick="gfDeleteLeg('${leg.id}')">删除</button>
     </div>`;
     const fundOpen=!flat || !!gfMore['c:'+leg.id];
-    if(flat) html+=`<button type="button" class="more-btn" onclick="gfToggleMore('c:${leg.id}')">${fundOpen?'收起资金费结算':('展开资金费结算（'+mine.length+'）')}</button>`;
+    if(flat) s+=`<button type="button" class="more-btn" onclick="gfToggleMore('c:${leg.id}')">${fundOpen?'收起资金费结算':('展开资金费结算（'+mine.length+'）')}</button>`;
     const shown=flat?(fundOpen?mine:[]):(gfMore[leg.id]?mine:mine.slice(0, GF_SHOW));
     shown.forEach(row=>{
       const used=gfHasActual(row)?'手工实际':(row.estimated!=null && isFinite(+row.estimated)?'估计':'缺标记价');
       const title=gfHasActual(row)?'手工实际':(row.estimated!=null?GF_EST_LABEL:'');
       const amt=gfHasActual(row)?+row.actual:(row.estimated!=null && isFinite(+row.estimated)?+row.estimated:null);
       const nearTxt=row.near?(row.nearSec?`数量改动离这笔结算只有 ${row.nearSec} 秒，可以不计入。`:'数量改动就在这笔结算的时刻，可以不计入。'):'';
-      html+=`<div class="item" style="${row.excluded?'opacity:.55':''}">
+      s+=`<div class="item" style="${row.excluded?'opacity:.55':''}">
         <div class="item-top"><div><div class="item-name">${esc(gfTime(row.t))}</div>
           <div class="item-meta">费率 ${esc(gfFmtRate(row.r))} · ${esc(gfFmtQty(row.size))} 张 · 乘数 ${row.quanto?esc(gfFmtQty(row.quanto)):'--'} · 标记价 ${row.mark==null?'未取到':esc(gfFmtPx(row.mark))}${row.mark!=null?'（已锁定）':''}</div>
           <div class="item-meta">${esc(used)} ${amt==null?'':esc(gfFmtU(amt))}${row.rateUSDT?(' · 锁定汇率 '+esc(fmtRate(row.rateUSDT))):''}${row.pnlCNY!=null?(' · '+esc(fmtP(row.pnlCNY))+' 元'):''}</div>
@@ -3816,9 +3817,20 @@ function renderGateFunding(){
           ${(row.near||row.excluded)?`<button type="button" class="btn-sm ${row.excluded?'':'warn'}" onclick="gfToggleRow('${row.id}')">${row.excluded?'计入这笔':'这笔不计入'}</button>`:''}
         </div></div>`;
     });
-    if(!flat && mine.length>GF_SHOW) html+=`<button type="button" class="more-btn" onclick="gfToggleMore('${leg.id}')">${gfMore[leg.id]?'收起更早结算':('展开更早结算（'+(mine.length-GF_SHOW)+'）')}</button>`;
-    html+='</div>';
-  });
+    if(!flat && mine.length>GF_SHOW) s+=`<button type="button" class="more-btn" onclick="gfToggleMore('${leg.id}')">${gfMore[leg.id]?'收起更早结算':('展开更早结算（'+(mine.length-GF_SHOW)+'）')}</button>`;
+    s+='</div>';
+    return s;
+  };
+  const openLegs=legs.filter(l=>gfHeldSize(l)>0 && !gfCloseByLeg(l.id));
+  const doneLegs=legs.filter(l=>!(gfHeldSize(l)>0 && !gfCloseByLeg(l.id)));
+  if(legs.length){
+    html+=`<div class="card-t" style="padding-bottom:0">待平仓（${openLegs.length}）</div>`;
+    if(!openLegs.length) html+='<div class="empty">没有待平仓的仓位。</div>';
+    else openLegs.forEach(leg=>{ html+=legHtml(leg); });
+    html+=`<div class="card-t" style="padding-bottom:0">已平仓（${doneLegs.length}）</div>`;
+    if(!doneLegs.length) html+='<div class="empty">还没有已平仓的仓位。</div>';
+    else doneLegs.forEach(leg=>{ html+=legHtml(leg); });
+  }
   html+=`<div class="card-t" style="padding-bottom:0">交易手续费</div>`;
   if(!fees.length) html+='<div class="empty">还没有手续费。</div>';
   else fees.forEach(f=>{
