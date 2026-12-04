@@ -1,6 +1,6 @@
 // 全能资产管家 service worker: app shell cache-first, price/rate APIs network-only.
 const PREFIX = 'asset-manager-';
-const CACHE = PREFIX + 'v36'; // v36：合约列表分待平仓/已平仓两区（仅 renderGateFunding 腿列表分区 + 标题，其余功能与 DOM 锚点不变）
+const CACHE = PREFIX + 'v37'; // v37：合约与持仓均加未平仓/已平仓可点小标签（视图切换只改渲染，功能与数据模型不变）
 const CHART_JS = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
 const SHELL = [
   './',

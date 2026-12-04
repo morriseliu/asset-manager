@@ -529,6 +529,7 @@ a{color:var(--accent)}
         <button class="btn-sm pri" onclick="openPosModal()">＋ 持仓</button>
         <button class="btn-sm warn" onclick="openDcaModal()">定投</button>
       </div>
+      <div class="subtabs" id="posViewTabs"></div>
       <div id="posList"></div>
     </div>
     <div class="card">
@@ -3269,6 +3270,8 @@ function gfSetMark(id, raw){
 }
 function gfToggleRow(id){ const row=gfRows().find(r=>r.id===id); if(!row) return; row.excluded=!row.excluded; save(); renderAll(); }
 function gfToggleMore(id){ gfMore[id]=!gfMore[id]; renderGateFunding(); }
+let gfView='open';
+function setGfView(v){ gfView=v==='done'?'done':'open'; renderGateFunding(); }
 function gfNewHistoryFold(){ return {rows:[], seen:{}, to:null, done:false}; }
 function gfFoldHistoryPage(acc, batch, sinceSec){
   if(!acc || acc.done) return acc;
@@ -3824,12 +3827,14 @@ function renderGateFunding(){
   const openLegs=legs.filter(l=>gfHeldSize(l)>0 && !gfCloseByLeg(l.id));
   const doneLegs=legs.filter(l=>!(gfHeldSize(l)>0 && !gfCloseByLeg(l.id)));
   if(legs.length){
-    html+=`<div class="card-t" style="padding-bottom:0">待平仓（${openLegs.length}）</div>`;
-    if(!openLegs.length) html+='<div class="empty">没有待平仓的仓位。</div>';
-    else openLegs.forEach(leg=>{ html+=legHtml(leg); });
-    html+=`<div class="card-t" style="padding-bottom:0">已平仓（${doneLegs.length}）</div>`;
-    if(!doneLegs.length) html+='<div class="empty">还没有已平仓的仓位。</div>';
-    else doneLegs.forEach(leg=>{ html+=legHtml(leg); });
+    html+=`<div class="subtabs"><button type="button" class="subtab${gfView==='open'?' on':''}" onclick="setGfView('open')">未平仓（${openLegs.length}）</button><button type="button" class="subtab${gfView==='done'?' on':''}" onclick="setGfView('done')">已平仓（${doneLegs.length}）</button></div>`;
+    if(gfView==='open'){
+      if(!openLegs.length) html+='<div class="empty">没有未平仓的仓位。</div>';
+      else openLegs.forEach(leg=>{ html+=legHtml(leg); });
+    } else {
+      if(!doneLegs.length) html+='<div class="empty">还没有已平仓的仓位。</div>';
+      else doneLegs.forEach(leg=>{ html+=legHtml(leg); });
+    }
   }
   html+=`<div class="card-t" style="padding-bottom:0">交易手续费</div>`;
   if(!fees.length) html+='<div class="empty">还没有手续费。</div>';
@@ -4325,6 +4330,8 @@ function histGroups(list){
     return Object.assign(g, {real, buyAmt, realCNY, pct:buyAmt?real/buyAmt*100:null});
   }).sort((a,b)=>b.realCNY-a.realCNY);
 }
+let posView='open';
+function setPosView(v){ posView=v==='done'?'done':'open'; renderInvest(); }
 function renderInvest(){
   renderCumPnl();
   renderInvestCash();
@@ -4333,30 +4340,43 @@ function renderInvest(){
   S.positions.forEach(p=>{ if(!Array.isArray(p.trades)||!p.trades.length) recalcPos(p); });
   const match=p=> (!q || (p.name||'').toLowerCase().includes(q)||(p.symbol||'').toLowerCase().includes(q)||(p.symbolNorm||'').toLowerCase().includes(q))
     && (!ft || p.type===ft);
-  let list=S.positions.filter(p=>(+p.qty||0)>1e-10 && match(p)).map(p=>({p,c:calcPos(p)}));
+  const openList=S.positions.filter(p=>(+p.qty||0)>1e-10 && match(p)).map(p=>({p,c:calcPos(p)}));
+  const doneList=S.positions.filter(p=>(+p.qty||0)<=1e-10 && Array.isArray(p.trades) && p.trades.length && match(p)).map(p=>({p,c:calcPos(p)}));
+  const pvTabs=document.getElementById('posViewTabs');
+  if(pvTabs) pvTabs.innerHTML=`<button type="button" class="subtab${posView==='open'?' on':''}" onclick="setPosView('open')">未平仓（${openList.length}）</button><button type="button" class="subtab${posView==='done'?' on':''}" onclick="setPosView('done')">已平仓（${doneList.length}）</button>`;
+  const closedView=posView==='done';
+  const list=closedView?doneList:openList;
   document.getElementById('posCnt').textContent=list.length+' 个';
   const el=document.getElementById('posList');
-  if(!list.length){ el.innerHTML='<div class="empty">暂无持仓</div>'; }
+  if(!list.length){ el.innerHTML=closedView?'<div class="empty">暂无已平仓持仓</div>':'<div class="empty">暂无持仓</div>'; }
   else {
     const total=list.reduce((s,{c})=>s+(c.valueCNY||c.costCNY||0),0)||1;
     el.innerHTML=list.map(({p,c})=>{
       const w=((c.valueCNY||c.costCNY||0)/total*100);
       const tc={stock:'var(--c-stock)',fund:'var(--c-fund)',crypto:'var(--c-crypto)',other:'var(--c-other)'}[p.type]||'var(--c-other)';
       const ch=esc(String(p.name||p.symbolNorm||p.symbol||'?').trim().charAt(0)||'?');
+      const h=closedView?histStats(p):null;
+      const rightCol=closedView
+        ? `<div class="item-r"><div class="item-pnl ${c.realizedCNY>=0?'up':'down'}">已实现 ${fmtP(c.realizedCNY)}</div></div>`
+        : `<div class="item-r"><div class="item-v">${c.valueCNY!=null?'¥'+fmt(c.valueCNY):'--'}</div>
+          <div class="item-pnl ${c.cumulativeCNY>=0?'up':'down'}">累计 ${fmtP(c.cumulativeCNY)}</div></div>`;
+      const midBar=closedView?'':`<div class="pos-bar"><span class="pos-lab">占总持仓</span><div class="weight-bar"><div style="width:${Math.min(100,w)}%"></div></div><span class="pos-pct">${fmt(w,1)}%</span></div>`;
+      const metaLine=closedView
+        ? `<div class="item-meta">已平仓 · 买入 ${fmt(h.buyQ,4)}${h.sellQ?` · 卖出 ${fmt(h.sellQ,4)}`:''}${h.firstBuy?` · ${esc(h.firstBuy)}`:''}${h.lastSell?` → ${esc(h.lastSell)}`:''}</div>`
+        : `<div class="item-meta">数量 ${fmt(p.qty,4)} · 成本 ${fmt(p.cost)} · 现价 ${c.has?fmt(p.price):'<span style="color:var(--warning)">待更新</span>'}
+          ${c.dayPnlCNY!=null?` · <span class="item-pnl ${c.dayPnlCNY>=0?'up':'down'}">今 ${fmtP(c.dayPnlCNY)}</span>`:''}
+        </div>`;
       return `<div class="item">
         <div class="pos-top">
           <span class="chip" style="background:${tc}">${ch}</span>
           <div><div class="item-name">${esc(p.name)}</div>
           <div class="item-meta"><span class="badge ${p.type}">${typeLabel(p.type)}</span> ${esc(p.symbolNorm||p.symbol||'')}</div></div>
-          <div class="item-r"><div class="item-v">${c.valueCNY!=null?'¥'+fmt(c.valueCNY):'--'}</div>
-          <div class="item-pnl ${c.cumulativeCNY>=0?'up':'down'}">累计 ${fmtP(c.cumulativeCNY)}</div></div>
+          ${rightCol}
         </div>
-        <div class="pos-bar"><span class="pos-lab">占总持仓</span><div class="weight-bar"><div style="width:${Math.min(100,w)}%"></div></div><span class="pos-pct">${fmt(w,1)}%</span></div>
-        <div class="item-meta">数量 ${fmt(p.qty,4)} · 成本 ${fmt(p.cost)} · 现价 ${c.has?fmt(p.price):'<span style="color:var(--warning)">待更新</span>'}
-          ${c.dayPnlCNY!=null?` · <span class="item-pnl ${c.dayPnlCNY>=0?'up':'down'}">今 ${fmtP(c.dayPnlCNY)}</span>`:''}
-        </div>
+        ${midBar}
+        ${metaLine}
         ${c.pendingQty>0?`<div class="item-meta" style="color:var(--warning)">待确认 ${fmt(c.pendingQty,4)} 份，${esc(c.pendingConfirmDate||'')} 确认</div>`:''}
-        ${p.priceError?`<div style="font-size:12px;color:var(--warning);margin-top:3px">行情获取失败：${esc(p.priceError)}</div>`:''}
+        ${(!closedView&&p.priceError)?`<div style="font-size:12px;color:var(--warning);margin-top:3px">行情获取失败：${esc(p.priceError)}</div>`:''}
         <div class="btn-row">
           <button class="btn-sm pri" onclick="openTrade('${p.id}','buy')">加仓</button>
           <button class="btn-sm warn" onclick="openTrade('${p.id}','sell')">减仓</button>
