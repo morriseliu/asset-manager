@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#1e2126" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="记一笔" />
@@ -15,19 +15,19 @@
   <style>
     :root{
       color-scheme:light dark;
-      --accent:#0a9e75; --accent-soft:rgba(10,158,117,.12); --on-accent:#fff;
-      --bg:#f3f4f6; --card:#ffffff; --key:#ffffff; --key-a:#e9ebef; --fill:rgba(118,118,128,.12);
-      --text:#101013; --text2:#3c3c43; --muted:#8b8f98; --sep:rgba(60,60,67,.14);
-      --exp:#101013; --inc:#0f9d63; --danger:#e0443e; --warn:#b7791f;
+      --accent:#0a84ff; --accent-soft:rgba(10,132,255,.14); --on-accent:#fff;
+      --bg:#f2f2f7; --card:#ffffff; --key:#ffffff; --key-a:#e9e9ee; --fill:rgba(118,118,128,.12);
+      --text:#000000; --text2:#3c3c43; --muted:#8e8e93; --sep:transparent;
+      --exp:#000000; --inc:#34c759; --danger:#ff3b30; --warn:#b7791f;
       --ease:cubic-bezier(.32,.72,0,1);
       --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
     }
     @media (prefers-color-scheme:dark){
       :root{
-        --accent:#34d399; --accent-soft:rgba(52,211,153,.16); --on-accent:#052e21;
-        --bg:#1e2126; --card:#282d35; --key:#282d35; --key-a:#3a414c; --fill:rgba(118,118,128,.24);
-        --text:#f4f6f8; --text2:#c4c8cf; --muted:#979da9; --sep:#3d444f;
-        --exp:#f4f6f8; --inc:#34d399; --danger:#ff6f70; --warn:#f0b84a;
+        --accent:#0a84ff; --accent-soft:rgba(10,132,255,.20); --on-accent:#fff;
+        --bg:#000000; --card:#1c1c1e; --key:#2c2c2e; --key-a:#3a3a3c; --fill:rgba(118,118,128,.24);
+        --text:#ffffff; --text2:#ebebf5; --muted:#8e8e93; --sep:transparent;
+        --exp:#ffffff; --inc:#30d158; --danger:#ff453a; --warn:#f0b84a;
       }
     }
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -41,10 +41,10 @@
 
     /* 顶栏 */
     .bar{display:flex;align-items:center;justify-content:space-between;height:40px}
-    .seg{display:inline-flex;background:var(--fill);border-radius:9px;padding:2px;position:relative}
-    .seg button{position:relative;z-index:1;padding:5px 16px;font-size:14px;font-weight:600;color:var(--text2);border-radius:7px;transition:color .2s}
+    .seg{display:inline-flex;background:var(--fill);border-radius:12px;padding:2px;position:relative}
+    .seg button{position:relative;z-index:1;padding:5px 16px;font-size:14px;font-weight:600;color:var(--text2);border-radius:10px;transition:color .2s}
     .seg button[aria-pressed="true"]{color:var(--text)}
-    .seg .thumb{position:absolute;top:2px;bottom:2px;left:2px;width:calc(50% - 2px);background:var(--card);border-radius:7px;box-shadow:0 1px 3px rgba(0,0,0,.12);transition:transform .3s var(--ease)}
+    .seg .thumb{position:absolute;top:2px;bottom:2px;left:2px;width:calc(50% - 2px);background:var(--card);border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.12);transition:transform .3s var(--ease)}
     .seg.inc .thumb{transform:translateX(100%)}
     .link{display:inline-flex;align-items:center;gap:4px;color:var(--accent);font-size:15px;font-weight:500;text-decoration:none;padding:6px 2px}
     .link svg.i{width:18px;height:18px}
@@ -62,7 +62,7 @@
     @keyframes blink{50%{opacity:0}}
     .shake{animation:shake .38s}
     @keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
-    .note{display:flex;align-items:center;gap:8px;margin-top:12px;background:var(--card);border:1px solid var(--sep);border-radius:14px;padding:0 12px;height:44px}
+    .note{display:flex;align-items:center;gap:8px;margin-top:12px;background:var(--card);border:1px solid var(--sep);border-radius:18px;padding:0 14px;height:46px}
     .note svg.i{width:18px;height:18px;color:var(--muted)}
     .note input{flex:1;min-width:0;border:none;background:none;font:inherit;font-size:16px;color:var(--text);outline:none;-webkit-user-select:text;user-select:text}
     .note input::placeholder{color:var(--muted)}
@@ -70,9 +70,9 @@
     /* 分类 */
     .cats-h{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 6px;font-size:12.5px;color:var(--muted);font-weight:500}
     .cats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-    .cat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:70px;border-radius:14px;background:var(--card);font-size:12.5px;font-weight:500;color:var(--text2);
+    .cat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:72px;border-radius:18px;background:var(--card);font-size:12.5px;font-weight:500;color:var(--text2);
       transition:transform .15s var(--ease),background .15s}
-    .cat .ic{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+    .cat .ic{width:34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
     .cat .ic svg.i{width:19px;height:19px;stroke-width:1.8}
     .cat:active{transform:scale(.94);background:var(--key-a)}
     .cats.off .cat{opacity:.55}
@@ -81,7 +81,7 @@
 
     /* 键盘 */
     .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
-    .k{height:clamp(46px,7.2vh,58px);border-radius:14px;background:var(--key);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;
+    .k{height:clamp(46px,7.2vh,58px);border-radius:18px;background:var(--key);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;
       border:1px solid var(--sep);transition:transform .08s, background .08s}
     .k:active,.k.dn{background:var(--key-a)}
     .k.fn{background:transparent;border-color:transparent;color:var(--text2)}
@@ -89,11 +89,11 @@
     .k svg.i{width:26px;height:26px}
 
     /* 首次提示 */
-    .tip{margin-top:10px;border-radius:12px;background:color-mix(in srgb,var(--warn) 13%,var(--card));padding:10px 12px;font-size:13px;color:var(--text2);line-height:1.5}
+    .tip{margin-top:10px;border-radius:16px;background:color-mix(in srgb,var(--warn) 13%,var(--card));padding:10px 12px;font-size:13px;color:var(--text2);line-height:1.5}
     .tip b{color:var(--text)}
     .tip .row{display:flex;gap:8px;margin-top:8px}
-    .tip input{flex:1;min-width:0;border:none;border-radius:9px;padding:8px 10px;font:inherit;font-size:16px;background:var(--card);color:var(--text);-webkit-user-select:text;user-select:text}
-    .tip .b{padding:8px 12px;border-radius:9px;background:var(--accent);color:var(--on-accent);font-weight:650;font-size:14px;white-space:nowrap}
+    .tip input{flex:1;min-width:0;border:none;border-radius:10px;padding:8px 10px;font:inherit;font-size:16px;background:var(--card);color:var(--text);-webkit-user-select:text;user-select:text}
+    .tip .b{padding:8px 12px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:650;font-size:14px;white-space:nowrap}
     .tip .x{color:var(--muted);font-size:13px;padding:0}
     .tip .acts{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
     .tip a{color:var(--accent);text-decoration:none;font-weight:500}
@@ -113,7 +113,7 @@
     .d-sync .dot{width:7px;height:7px;border-radius:4px;background:var(--muted);flex-shrink:0}
     .d-sync.ok2 .dot{background:var(--inc)} .d-sync.wait .dot{background:var(--warn)} .d-sync.err .dot{background:var(--danger)}
     .d-acts{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 22px);display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 24px}
-    .btn{width:100%;max-width:360px;height:52px;border-radius:14px;font-size:17px;font-weight:600}
+    .btn{width:100%;max-width:360px;height:52px;border-radius:18px;font-size:17px;font-weight:600}
     .btn-p{background:var(--accent);color:var(--on-accent)}
     .btn-g{background:var(--card);color:var(--text)}
     .undo{position:relative;overflow:hidden}
